@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ancher's Daily AI Read</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root { --brand-purple: #8B5CF6; }
+        body { font-family: 'Inter', sans-serif; background-color: #fcfcfc; color: #1a1a1a; }
+        .animate-marquee { display: inline-flex; animation: marquee 50s linear infinite; }
+        @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+        .pause-on-hover:hover { animation-play-state: paused; }
+        .card-shadow { box-shadow: 0 10px 30px -12px rgba(139, 92, 246, 0.12); }
+    </style>
+</head>
+<body class="pb-20">
+
+    <nav class="flex justify-between items-center px-8 py-4 bg-white/80 backdrop-blur-md border-b border-gray-100 sticky top-0 z-50">
+        <div class="flex items-center gap-3">
+            <img src="C8gp3yTpTg.jpg" alt="Logo" class="w-9 h-9 object-contain" onerror="this.src='https://via.placeholder.com/36/8B5CF6/FFFFFF?text=A'">
+            <span class="font-black text-xl tracking-tighter">Ancher's Daily AI Read</span>
+        </div>
+        <button class="bg-[#8B5CF6] text-white px-6 py-2 rounded-full font-bold text-sm">Subscribe</button>
+    </nav>
+
+    <div class="bg-white border-b border-gray-100 py-3 overflow-hidden whitespace-nowrap">
+        <div class="flex items-center">
+            <div class="bg-[#8B5CF6] text-white px-4 py-1 z-10 font-black italic text-[10px] uppercase ml-4 rounded">Live Briefing</div>
+            <div id="ticker-container" class="animate-marquee pause-on-hover text-gray-600 font-medium"></div>
+        </div>
+    </div>
+
+    <main class="max-w-7xl mx-auto px-8 py-16">
+        <h1 id="hero-title" class="text-6xl font-black mb-6 tracking-tighter leading-none text-gray-900"></h1>
+        <p id="hero-subtitle" class="text-gray-500 text-xl max-w-2xl mb-16 font-medium"></p>
+        <div id="articles-grid" class="grid grid-cols-1 md:grid-cols-3 gap-10"></div>
+    </main>
+
+    <div id="admin-trigger" class="fixed bottom-4 right-4 opacity-0 hover:opacity-100 transition">
+        <button onclick="document.getElementById('admin-panel').classList.toggle('translate-y-full')" class="bg-gray-200 p-2 rounded text-[10px]">Admin Console</button>
+    </div>
+
+    <div id="admin-panel" class="fixed bottom-0 left-0 w-full bg-white border-t border-gray-300 shadow-2xl p-6 z-[100] transform transition-transform translate-y-full">
+        <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="space-y-4">
+                <h3 class="font-bold text-purple-600">Admin Console</h3>
+                <input id="conf-title" type="text" oninput="updateContent()" class="w-full p-2 border rounded" placeholder="Title">
+                <textarea id="conf-sub" oninput="updateContent()" class="w-full h-20 p-2 border rounded" placeholder="Subtitle"></textarea>
+            </div>
+            <textarea id="conf-json" oninput="updateContent()" class="w-full h-40 p-2 font-mono text-[10px] bg-gray-900 text-green-400 rounded"></textarea>
+        </div>
+    </div>
+
+    <script>
+        const initialData = {
+            title: "Ancher's Daily AI Read",
+            subtitle: "Distilling the rapid evolution of AI into 2-minute strategic briefings.",
+            ticker: ["Claude 3.5: The new king of coding", "Nvidia Blackwell production ramps up", "OpenAI explores $2k/mo subscription tiers"],
+            articles: Array.from({length: 10}).map((_, i) => ({
+                tag: "Insight", title: `AI Strategy Analysis #${i+1}`, desc: "Key takeaway from today's AI landscape and engineering breakthroughs.", img: `https://images.unsplash.com/photo-1677442136019-21780ecad995?w=800&sig=${i}`
+            }))
+        };
+
+        let state = JSON.parse(localStorage.getItem('ancher_v3')) || initialData;
+
+        function updateContent() {
+            state.title = document.getElementById('conf-title').value;
+            state.subtitle = document.getElementById('conf-sub').value;
+            try { state.articles = JSON.parse(document.getElementById('conf-json').value); } catch(e) {}
+            localStorage.setItem('ancher_v3', JSON.stringify(state));
+            render();
+        }
+
+        function render() {
+            document.getElementById('hero-title').innerText = state.title;
+            document.getElementById('hero-subtitle').innerText = state.subtitle;
+            document.getElementById('ticker-container').innerHTML = (state.ticker.map(t => `<span class="mx-12">● ${t}</span>`).join('')).repeat(2);
+            document.getElementById('articles-grid').innerHTML = state.articles.map(a => `
+                <div class="bg-white rounded-2xl card-shadow overflow-hidden flex flex-col group border border-gray-50/50">
+                    <img src="${a.img}" class="h-48 w-full object-cover">
+                    <div class="p-8 flex-grow">
+                        <span class="text-[9px] font-black uppercase text-purple-600 bg-purple-50 px-2 py-1 rounded">${a.tag}</span>
+                        <h3 class="text-xl font-black mt-5 mb-4 leading-tight">${a.title}</h3>
+                        <p class="text-sm text-gray-400 font-medium">${a.desc}</p>
+                    </div>
+                    <div class="px-8 py-5 border-t border-gray-50 flex justify-between items-center bg-gray-50/30">
+                        <span class="text-[10px] font-bold text-gray-300 uppercase tracking-widest">Helpful?</span>
+                        <div class="flex gap-2">
+                            <button onclick="this.innerText='✔'" class="w-8 h-8 rounded-full border text-gray-400 text-xs">✔</button>
+                            <button onclick="this.innerText='✖'" class="w-8 h-8 rounded-full border text-gray-400 text-xs">✖</button>
+                        </div>
+                    </div>
+                </div>`).join('');
+        }
+
+        document.getElementById('conf-title').value = state.title;
+        document.getElementById('conf-sub').value = state.subtitle;
+        document.getElementById('conf-json').value = JSON.stringify(state.articles, null, 2);
+        render();
+    </script>
+</body>
+</html>
